@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>FrameMeta · Read, edit and transfer photo metadata</title></head>
+<body>
+<main id="main" class="container">
+
+    <section class="hero">
+        <div>
+            <h1>Everything your photos know about themselves</h1>
+            <p class="lead">
+                Every digital photo carries hidden information: the camera and lens used, exposure settings,
+                the date and place it was taken, the author and copyright. FrameMeta lets you see all of it,
+                change it, and copy it from one photo to another - right in your browser.
+            </p>
+            <div class="btn-group">
+                <a class="btn" th:href="@{/inspect}">Inspect a photo</a>
+                <a class="btn btn-secondary" th:href="@{/edit}">Edit metadata</a>
+                <a class="btn btn-secondary" th:href="@{/transfer}">Transfer metadata</a>
+            </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div><span>Camera</span><span>Fujifilm X-T5</span></div>
+            <div><span>Lens</span><span>XF 33mm F1.4</span></div>
+            <div><span>Exposure</span><span>1/250 s · f/2.8</span></div>
+            <div><span>ISO</span><span>320</span></div>
+            <div><span>Captured</span><span>2026:06:14 19:42:07</span></div>
+            <div><span>Location</span><span>50.0614, 19.9372</span></div>
+            <div><span>Artist</span><span>Jane Doe</span></div>
+        </div>
+    </section>
+
+    <h2 class="section-title">What you can do</h2>
+    <div class="grid-3">
+        <article class="card feature">
+            <div class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Inspect</h3>
+            <p>
+                Upload a JPEG, PNG or TIFF image to see <strong>all</strong> of its metadata: EXIF, GPS, IPTC, XMP,
+                ICC colour profiles, PNG text chunks, camera maker notes and file structure details. Values are grouped by their source
+                and can be searched instantly. GPS positions link straight to a map.
+            </p>
+            <a class="btn btn-secondary" th:href="@{/inspect}">Open Inspect</a>
+        </article>
+        <article class="card feature">
+            <div class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" stroke="currentColor" stroke-width="2"/></svg>
+            </div>
+            <h3>Edit</h3>
+            <p>
+                Change any text or numeric EXIF field, remove fields you do not want to share, add
+                common tags such as author, copyright, title or capture date, set or remove the GPS position,
+                edit the raw XMP packet, or strip metadata completely.
+            </p>
+            <a class="btn btn-secondary" th:href="@{/edit}">Open Edit</a>
+        </article>
+        <article class="card feature">
+            <div class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Transfer</h3>
+            <p>
+                Copy the metadata of one photo onto another of the same format - for example to restore EXIF
+                data lost during export or editing. Choose which blocks to copy (EXIF, XMP, IPTC), optionally skip
+                the GPS position, and keep the orientation and dimensions of the target picture.
+            </p>
+            <a class="btn btn-secondary" th:href="@{/transfer}">Open Transfer</a>
+        </article>
+    </div>
+
+    <h2 class="section-title">How it works</h2>
+    <div class="card">
+        <ol class="steps">
+            <li><strong>Upload a photo.</strong><br><span class="muted">Pick a file or drop it onto the upload area.</span></li>
+            <li><strong>Review the metadata.</strong><br><span class="muted">All values are read and grouped by directory.</span></li>
+            <li><strong>Make changes.</strong><br><span class="muted">Each saved change creates a new revision; the original stays untouched.</span></li>
+            <li><strong>Download the result.</strong><br><span class="muted">Only metadata is rewritten - image pixels are never re-compressed.</span></li>
+        </ol>
+    </div>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Supported formats</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Format</th><th>Read</th><th>Write</th></tr></thead>
+                    <tbody>
+                    <tr><td>JPEG</td><td class="check">✓ all</td><td class="check">✓ EXIF, GPS, XMP, IPTC</td></tr>
+                    <tr><td>PNG</td><td class="check">✓ all</td><td class="check">✓ EXIF, GPS, XMP</td></tr>
+                    <tr><td>TIFF</td><td class="check">✓ all</td><td class="check">✓ EXIF, GPS, XMP</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small">
+                Metadata is rewritten losslessly: the image data is copied byte for byte and never converted
+                to another format. Metadata can be transferred between images of the same format.
+            </p>
+        </section>
+        <section class="card">
+            <h2>Metadata explained</h2>
+            <dl class="summary-list">
+                <dt>EXIF</dt><dd>Written by cameras and phones: device, lens, exposure, date, orientation, thumbnail.</dd>
+                <dt>GPS</dt><dd>Part of EXIF: latitude, longitude, altitude and time of the shot.</dd>
+                <dt>IPTC</dt><dd>Press and agency standard: caption, keywords, credits, copyright notice.</dd>
+                <dt>XMP</dt><dd>Adobe's extensible XML format used by Lightroom, Photoshop and many others.</dd>
+                <dt>ICC</dt><dd>Colour profile describing how pixel values map to real colours.</dd>
+            </dl>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Privacy</h2>
+        <p class="muted">
+            Uploaded files are never written to disk. They are kept in the server's memory only for your browser
+            session and disappear when it ends (after 30 minutes of inactivity). Photos often reveal more than intended - especially the GPS position of
+            your home. Use <a th:href="@{/edit}">Edit</a> to remove it before sharing a picture online.
+        </p>
+    </section>
+
+</main>
+</body>
+</html>

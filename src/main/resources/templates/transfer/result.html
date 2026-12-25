@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Transfer result · FrameMeta</title></head>
+<body>
+<main id="main" class="container">
+    <div class="page-header">
+        <div>
+            <h1>Transfer complete</h1>
+            <p>The target image now carries the metadata of the source.</p>
+        </div>
+        <div class="btn-group">
+            <a class="btn" th:href="@{/images/{id}/download(id=${result.id})}">Download result</a>
+            <a class="btn btn-secondary" th:href="@{/edit/{id}(id=${result.id})}">Fine-tune in editor</a>
+            <a class="btn btn-secondary" th:href="@{/inspect/{id}(id=${result.id})}">Full report</a>
+        </div>
+    </div>
+
+    <section class="card" th:if="${actions}">
+        <h2>What has been done</h2>
+        <ul class="actions-list">
+            <li th:each="action : ${actions}" th:text="${action}">EXIF copied</li>
+        </ul>
+    </section>
+
+    <div class="grid-3">
+        <div class="card" th:if="${source}">
+            <h3>Source</h3>
+            <div th:replace="~{fragments/components :: preview(${source})}"></div>
+        </div>
+        <div class="card" th:if="${target}">
+            <h3>Target before</h3>
+            <div th:replace="~{fragments/components :: preview(${target})}"></div>
+        </div>
+        <div class="card">
+            <h3>Result</h3>
+            <div th:replace="~{fragments/components :: preview(${result})}"></div>
+        </div>
+    </div>
+
+    <section class="card">
+        <h2>Comparison</h2>
+        <p class="muted small">Key values of the three files. Highlighted rows changed on the target.</p>
+        <div class="table-wrap">
+            <table class="compare">
+                <thead>
+                <tr>
+                    <th>Value</th>
+                    <th th:if="${sourceReport}">Source</th>
+                    <th th:if="${targetReport}">Target before</th>
+                    <th>Result</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="label : ${comparedFields}"
+                    th:with="before=${targetReport != null ? targetReport.summaryValue(label) : null}, after=${resultReport.summaryValue(label)}"
+                    th:if="${after != null or before != null or (sourceReport != null and sourceReport.summaryValue(label) != null)}">
+                    <td class="name" th:text="${label}">Camera</td>
+                    <td th:if="${sourceReport}" th:text="${sourceReport.summaryValue(label) ?: '-'}">Canon</td>
+                    <td th:if="${targetReport}" th:text="${before ?: '-'}">-</td>
+                    <td th:classappend="${targetReport != null and before != after} ? 'diff'" th:text="${after ?: '-'}">Canon</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="btn-group">
+        <a class="btn btn-secondary" th:href="@{/transfer}">Start a new transfer</a>
+        <a class="btn btn-secondary" th:if="${source}" th:href="@{/transfer(source=${source.id})}">Transfer the same source to another photo</a>
+    </div>
+</main>
+</body>
+</html>

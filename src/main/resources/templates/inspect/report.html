@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title th:text="${image.originalFilename} + ' · Inspect · FrameMeta'">Inspect · FrameMeta</title></head>
+<body>
+<main id="main" class="container">
+    <div class="page-header">
+        <div>
+            <h1>Metadata report</h1>
+            <p th:text="${report.totalEntries()} + ' values in ' + ${report.groups.size()} + ' groups'">120 values in 9 groups</p>
+        </div>
+        <div class="btn-group">
+            <a class="btn btn-secondary" th:href="@{/inspect}">Inspect another image</a>
+        </div>
+    </div>
+
+    <div class="layout-sidebar">
+        <aside class="sticky">
+            <div class="card">
+                <div th:replace="~{fragments/components :: preview(${image})}"></div>
+            </div>
+            <div class="card">
+                <h3>Actions</h3>
+                <div class="btn-group btn-stack">
+                    <a class="btn" th:href="@{/edit/{id}(id=${image.id})}">Edit metadata</a>
+                    <a class="btn btn-secondary" th:href="@{/transfer(source=${image.id})}">Use as transfer source</a>
+                    <a class="btn btn-secondary" th:href="@{/transfer(target=${image.id})}">Use as transfer target</a>
+                    <a class="btn btn-secondary" th:href="@{/images/{id}/download(id=${image.id})}">Download file</a>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Groups</h3>
+                <ul class="toc">
+                    <li th:if="${!report.summary.isEmpty()}"><a href="#summary">Summary</a></li>
+                    <li th:each="group : ${report.groups}">
+                        <a th:href="'#' + ${group.anchor}">
+                            <span th:text="${group.name}">Exif IFD0</span>
+                            <span class="count" th:text="${group.entries.size()}">12</span>
+                        </a>
+                    </li>
+                    <li th:if="${report.xmpXml}"><a href="#raw-xmp">Raw XMP</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <div>
+            <div class="alert alert-error" th:each="problem : ${report.errors}" th:text="${problem}">Problem</div>
+
+            <section class="card" id="summary" th:if="${!report.summary.isEmpty()}">
+                <h2>Summary</h2>
+                <dl th:replace="~{fragments/components :: summary(${report})}"></dl>
+            </section>
+
+            <div class="toolbar">
+                <input type="search" placeholder="Filter by tag name or value…" aria-label="Filter metadata" data-filter>
+                <span class="muted small" data-filter-count></span>
+            </div>
+
+            <section class="card" th:each="group : ${report.groups}" th:id="${group.anchor}" data-filter-group>
+                <div class="card-header">
+                    <h2 th:text="${group.name}">Exif IFD0</h2>
+                    <span class="muted small" th:text="${group.entries.size()} + ' values'">12 values</span>
+                </div>
+                <ul class="errors" th:if="${!group.errors.isEmpty()}">
+                    <li th:each="problem : ${group.errors}" th:text="${problem}">Error</li>
+                </ul>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th style="width: 8rem">Tag</th><th style="width: 30%">Name</th><th>Value</th></tr></thead>
+                        <tbody>
+                        <tr th:each="entry : ${group.entries}">
+                            <td class="tag" th:text="${entry.tag}">0x010f</td>
+                            <td class="name" th:text="${entry.name}">Make</td>
+                            <td class="value" th:text="${entry.value}">Canon</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card" id="raw-xmp" th:if="${report.xmpXml}">
+                <details>
+                    <summary>Raw XMP packet</summary>
+                    <pre class="xml" th:text="${report.xmpXml}">&lt;x:xmpmeta/&gt;</pre>
+                </details>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

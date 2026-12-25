@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Drop zone with a file input. -->
+<label th:fragment="dropzone(name, label, hint)" class="dropzone">
+    <input type="file" th:name="${name}" accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff">
+    <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="dropzone-label" th:text="${label}">Choose an image</span>
+    <span class="dropzone-hint" th:text="${hint}">or drop it here</span>
+    <span class="dropzone-file" aria-live="polite"></span>
+</label>
+
+<!-- Image preview with a fallback for formats that cannot be displayed. -->
+<figure th:fragment="preview(image)" class="preview">
+    <img th:if="${image.previewable}" th:src="@{/images/{id}/preview(id=${image.id})}" th:alt="'Preview of ' + ${image.originalFilename}"
+         loading="lazy" onerror="this.parentElement.classList.add('preview-missing')">
+    <div class="preview-fallback" th:style="${image.previewable} ? '' : 'display: block'"
+         th:text="${image.previewable} ? 'Preview not available' : 'Browsers cannot display TIFF images - metadata is shown below'">Preview not available</div>
+    <figcaption>
+        <strong th:text="${image.originalFilename}">photo.jpg</strong>
+        <span th:text="${image.formatName} + ' · ' + ${image.readableSize()}">JPEG · 2 MB</span>
+        <span th:if="${image.revision > 1}" class="badge" th:text="'Revision ' + ${image.revision}">Revision 2</span>
+    </figcaption>
+</figure>
+
+<!-- Key facts about an image. -->
+<dl th:fragment="summary(report)" class="summary-list">
+    <th:block th:each="item : ${report.summary}">
+        <dt th:text="${item.label}">Camera</dt>
+        <dd th:if="${item.label != 'Location'}" th:text="${item.value}">Canon EOS R6</dd>
+        <dd th:if="${item.label == 'Location'}">
+            <a th:href="${report.location.mapUrl()}" target="_blank" rel="noopener noreferrer"
+               th:text="${item.value}">52.2, 21.0</a>
+        </dd>
+    </th:block>
+</dl>
+
+</body>
+</html>

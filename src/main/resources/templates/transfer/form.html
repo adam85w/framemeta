@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Transfer · FrameMeta</title></head>
+<body>
+<main id="main" class="container">
+    <div class="page-header">
+        <div>
+            <h1>Transfer metadata</h1>
+            <p>Copy the metadata of a source photo onto a target photo of the same format (JPEG, PNG or TIFF). The pixels of the target stay unchanged.</p>
+        </div>
+    </div>
+
+    <form th:action="@{/transfer}" method="post" enctype="multipart/form-data">
+        <div class="transfer-flow">
+            <section class="card">
+                <h2>1. Source</h2>
+                <p class="muted small">The image whose metadata will be copied.</p>
+                <div class="selected-image" th:if="${source}">
+                    <img th:src="@{/images/{id}/preview(id=${source.id})}" alt="">
+                    <div>
+                        <strong th:text="${source.originalFilename}">source.jpg</strong><br>
+                        <span class="muted">Selected earlier · upload a file below to replace it</span>
+                    </div>
+                    <input type="hidden" name="sourceId" th:value="${source.id}">
+                </div>
+                <div th:replace="~{fragments/components :: dropzone('sourceFile', 'Choose the source image', 'or drop it here')}"></div>
+            </section>
+
+            <div class="transfer-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 12h15m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+
+            <section class="card">
+                <h2>2. Target</h2>
+                <p class="muted small">The image that will receive the metadata - must have the same format as the source.</p>
+                <div class="selected-image" th:if="${target}">
+                    <img th:src="@{/images/{id}/preview(id=${target.id})}" alt="">
+                    <div>
+                        <strong th:text="${target.originalFilename}">target.jpg</strong><br>
+                        <span class="muted">Selected earlier · upload a file below to replace it</span>
+                    </div>
+                    <input type="hidden" name="targetId" th:value="${target.id}">
+                </div>
+                <div th:replace="~{fragments/components :: dropzone('targetFile', 'Choose the target image', 'or drop it here')}"></div>
+            </section>
+        </div>
+
+        <section class="card">
+            <h2>3. Options</h2>
+            <div class="grid-2">
+                <fieldset>
+                    <legend>Metadata to copy</legend>
+                    <p class="muted small">A selected block replaces the same block of the target. If the source does not
+                        contain it, it is removed from the target.</p>
+                    <input type="hidden" name="_copyExif" value="on">
+                    <label class="checkbox"><input type="checkbox" name="copyExif" th:checked="${options.copyExif}">
+                        <span>EXIF<small>Camera, lens, exposure, dates, GPS, author, copyright</small></span></label>
+                    <input type="hidden" name="_copyXmp" value="on">
+                    <label class="checkbox"><input type="checkbox" name="copyXmp" th:checked="${options.copyXmp}">
+                        <span>XMP<small>Lightroom / Photoshop metadata, ratings, labels, keywords</small></span></label>
+                    <input type="hidden" name="_copyIptc" value="on">
+                    <label class="checkbox"><input type="checkbox" name="copyIptc" th:checked="${options.copyIptc}">
+                        <span>IPTC<small>Caption, keywords, credits, copyright notice - JPEG only</small></span></label>
+                </fieldset>
+                <fieldset>
+                    <legend>EXIF adjustments</legend>
+                    <input type="hidden" name="_excludeGps" value="on">
+                    <label class="checkbox"><input type="checkbox" name="excludeGps" th:checked="${options.excludeGps}">
+                        <span>Skip the GPS position<small>Do not copy where the source photo was taken</small></span></label>
+                    <input type="hidden" name="_excludeThumbnail" value="on">
+                    <label class="checkbox"><input type="checkbox" name="excludeThumbnail" th:checked="${options.excludeThumbnail}">
+                        <span>Skip the embedded thumbnail<small>Recommended - it shows the source picture, not the target (JPEG, PNG)</small></span></label>
+                    <input type="hidden" name="_keepTargetGeometry" value="on">
+                    <label class="checkbox"><input type="checkbox" name="keepTargetGeometry" th:checked="${options.keepTargetGeometry}">
+                        <span>Keep orientation and dimensions of the target<small>Recommended - prevents rotated or wrongly sized display (always on for TIFF)</small></span></label>
+                </fieldset>
+            </div>
+            <button class="btn" type="submit">Transfer metadata</button>
+        </section>
+    </form>
+</main>
+</body>
+</html>

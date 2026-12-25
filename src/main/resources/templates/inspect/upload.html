@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Inspect · FrameMeta</title></head>
+<body>
+<main id="main" class="container">
+    <div class="page-header">
+        <div>
+            <h1>Inspect metadata</h1>
+            <p>Upload an image to see every piece of metadata stored in the file.</p>
+        </div>
+    </div>
+    <div class="grid-2">
+        <form class="card" th:action="@{/inspect}" method="post" enctype="multipart/form-data">
+            <div th:replace="~{fragments/components :: dropzone('file', 'Choose an image', 'or drop it here · JPEG, PNG or TIFF')}"></div>
+            <p></p>
+            <button class="btn btn-block" type="submit">Read metadata</button>
+        </form>
+        <section class="card">
+            <h2>What you will see</h2>
+            <ul>
+                <li>A summary of the key facts: camera, lens, exposure, capture date, author, location.</li>
+                <li>All metadata directories found in the file, e.g. <em>Exif IFD0</em>, <em>Exif SubIFD</em>,
+                    <em>GPS</em>, <em>IPTC</em>, <em>XMP</em>, <em>ICC Profile</em>, PNG text chunks and vendor maker notes.</li>
+                <li>The raw XMP packet, if present.</li>
+                <li>Shortcuts to edit the file or use it in a metadata transfer.</li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

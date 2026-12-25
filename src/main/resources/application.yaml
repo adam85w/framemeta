@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: framemeta
+  servlet:
+    multipart:
+      # Upload limits (a transfer request carries two images)
+      max-file-size: 50MB
+      max-request-size: 110MB
+      # Keep uploaded files in memory instead of buffering them in temporary files on disk
+      file-size-threshold: 120MB
+
+server:
+  tomcat:
+    # Let Tomcat read oversized uploads fully so a friendly error page can be returned
+    max-swallow-size: -1
+  servlet:
+    session:
+      # Images live only in the HTTP session (in memory): never persist sessions to disk
+      persistent: false
+      timeout: 30m
+      # Keep session ids out of URLs
+      tracking-modes: cookie
+
+# Per-session limits of the in-memory image workspace
+framemeta:
+  workspace:
+    max-images: 12
+    max-size: 256MB
+
+# Expose the health and Prometheus metrics endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
